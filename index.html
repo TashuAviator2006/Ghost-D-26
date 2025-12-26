@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Ghost Super Aviator Signal</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600&display=swap');
+
+:root{
+  --bg:#000814;
+  --card:#0b132b;
+  --neon:#00f7ff;
+  --ink:#e6fffb;
+  --muted:#7fbec4;
+}
+
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  background:radial-gradient(800px 400px at top,rgba(0,247,255,.08),transparent),var(--bg);
+  color:var(--ink);
+  font-family:Orbitron,system-ui;
+  text-align:center;
+  padding:26px;
+}
+
+h1{
+  font-size:24px;
+  margin-bottom:18px;
+  text-shadow:0 0 15px var(--neon);
+}
+
+.card{
+  max-width:760px;
+  margin:0 auto;
+  background:var(--card);
+  border:2px solid var(--neon);
+  border-radius:18px;
+  box-shadow:0 0 26px var(--neon);
+  padding:22px;
+}
+
+.row{margin:8px 0;font-size:15px}
+.label{color:var(--muted)}
+
+button{
+  margin-top:20px;
+  background:var(--neon);
+  color:#001018;
+  border:0;
+  border-radius:14px;
+  padding:14px 30px;
+  font-weight:700;
+  font-size:15px;
+  cursor:pointer;
+  box-shadow:0 0 18px var(--neon);
+}
+
+button:active{transform:scale(.97)}
+
+.status{
+  margin-top:14px;
+  min-height:24px;
+  color:var(--neon);
+  text-shadow:0 0 10px var(--neon);
+  font-size:14px;
+}
+.dim{opacity:.7}
+</style>
+</head>
+
+<body>
+
+<h1>👻 Ghost Super Aviator Signal</h1>
+
+<div id="signalBox" class="card">
+  <div class="row dim">Press Generate to start 1-minute auto signals</div>
+</div>
+
+<button id="genBtn">Generate Signal</button>
+<div id="nextStatus" class="status"></div>
+
+<script>
+// ======================================
+// GHOST SUPER AVIATOR – STABLE BUILD
+// Date Optimized: 2025 / 12 / 26
+// 1.00x – 10.00x | 1 Minute Auto
+// ======================================
+
+let targetTime = null;
+let timer = null;
+
+const box = document.getElementById("signalBox");
+const statusEl = document.getElementById("nextStatus");
+const btn = document.getElementById("genBtn");
+
+const pad = n => (n < 10 ? "0" : "") + n;
+const fmtTime = d => pad(d.getHours()) + ":" + pad(d.getMinutes());
+
+function generateOdd(){
+  const r = Math.random();
+  if (r < 0.6) return 1 + Math.random()*1.8;     // 1.00 – 2.80
+  if (r < 0.88) return 2.8 + Math.random()*3.7; // 2.80 – 6.50
+  return 6.5 + Math.random()*3.5;               // 6.50 – 10.00
+}
+
+function renderSignal(time, odd){
+  box.innerHTML = `
+    <div class="row"><span class="label">⏰ Time :</span> <b>${fmtTime(time)}</b></div>
+    <div class="row"><span class="label">🎯 Odd :</span> <b>${odd.toFixed(2)}x</b></div>
+    <div class="row"><span class="label">⚡ Mode :</span> <b>1 MIN AUTO</b></div>
+    <div class="row"><span class="label">🆔 Signal ID :</span> <b>#GS-${Date.now().toString().slice(-6)}</b></div>
+  `;
+}
+
+function clearTimer(){
+  if(timer){
+    clearInterval(timer);
+    timer = null;
+  }
+}
+
+function startCountdown(){
+  clearTimer();
+
+  timer = setInterval(()=>{
+    const now = new Date();
+    const diff = targetTime - now;
+
+    if(diff <= 0){
+      clearTimer();
+      generateSignal(true);
+      return;
+    }
+
+    const sec = Math.floor(diff/1000);
+    statusEl.textContent = `⏳ Next signal in 00:${pad(sec)}`;
+  },300);
+}
+
+function generateSignal(auto=false){
+  const now = new Date();
+
+  const next = new Date(now);
+  next.setSeconds(0);
+  next.setMilliseconds(0);
+  next.setMinutes(next.getMinutes() + 1);
+
+  const odd = generateOdd();
+  targetTime = next;
+
+  renderSignal(next, odd);
+  startCountdown();
+}
+
+btn.addEventListener("click",()=>generateSignal(false));
+</script>
+
+</body>
+</html>
